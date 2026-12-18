@@ -1,0 +1,60 @@
+HOW TO PUBLISH AN APP UPDATE
+=============================
+
+This only needs to be done on the SERVER machine (wherever server.py
+runs) — desktop app users never touch any of this, they just click
+the "بروزرسانی" (Update) button in the app.
+
+1. Build your new app (e.g. your PyInstaller .exe) as usual.
+
+2. Drop that ONE file into the `updates/incoming/` folder next to
+   server.py. It's created automatically the first time you run the
+   server or update_publisher.py.
+
+3. (Optional) Write what changed into a text file with the same name
+   plus ".changelog.txt", e.g.:
+
+       updates/incoming/BookManager.exe
+       updates/incoming/BookManager.exe.changelog.txt
+
+   If you skip this, a generic changelog line is used instead.
+
+4. (Optional) Control the version bump by dropping a file named the
+   same plus ".bump" containing one word: "major", "minor", or
+   "patch" (default is "patch", e.g. 1.0.0 -> 1.0.1).
+
+5. That's it. The next time the server starts, OR the next time any
+   user's app checks for updates, the build in incoming/ is
+   automatically published: given the next version number, checksummed,
+   moved into `updates/releases/<version>/`, and added to
+   `updates/history.json`.
+
+   To publish immediately without waiting for a server restart or a
+   user to check, run on the server:
+
+       python update_publisher.py
+
+   Or leave it running in the background to auto-publish anything
+   dropped in from then on:
+
+       python update_publisher.py --watch
+
+WHAT USERS SEE
+---------------
+- The app's "بروزرسانی" button (sidebar, and the version number at the
+  bottom of the sidebar) checks the server and shows the new version
+  number and your changelog.
+- They click "دانلود و نصب" — a progress bar shows the download, then
+  the app quits, swaps itself for the new build, and relaunches.
+- Every version you ever publish stays in updates/releases/ forever,
+  so nothing needs to be re-uploaded for a rollback. Users see a
+  "تاریخچه نسخه‌ها" (version history) list in the same dialog and can
+  roll back to any version already downloaded to their machine.
+
+NOTES
+-----
+- If your server has API_KEY set (see HOW_TO_MAKE_IT_PUBLIC.txt), it's
+  automatically required for downloading a build, same as the rest of
+  the API.
+- Nothing is ever deleted by the publisher — old releases just sit in
+  updates/releases/ as your rollback history.

@@ -1,0 +1,14 @@
+Book Manager Cloud API — password-only update
+
+Changes in this build:
+1. Removed Gmail/SMTP configuration and all server startup dependencies on an email provider.
+2. Signup activates accounts immediately; no verification code or email is required.
+3. Login uses the stored password hash and issues a server-side session token.
+4. Existing hosted accounts are migrated to active status on startup.
+5. Duplicate signup no longer overwrites an existing account's password.
+6. Passwords must be at least 8 characters for signup and password changes.
+7. Email-based password reset endpoints are disabled; password changes require an authenticated session and the current password.
+8. Fixed the auth client so password-change requests include the saved Bearer session token.
+9. Removed Gmail environment variables from Render configuration and setup documentation.
+
+Validation: all Python files compile. Runtime integration with a live Neon database and Render deployment still requires the owner's credentials and deployment.
